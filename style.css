@@ -1713,6 +1713,19 @@ hr {
   background: #000;
 }
 
+/* Native pinned uploads (PINNED_STREAMS `native: true`) occupy the same box
+   as the iframe so switching servers never resizes the player. */
+.stream-player video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #000;
+  object-fit: contain;
+}
+
 /* Short viewports: a 16:9 player at the 1080px cap is 607px tall, which pushes
    the whole modal past a 800px-tall laptop screen and cuts the player off at
    the fold. Shrink the modal WIDTH instead of the player height — the height

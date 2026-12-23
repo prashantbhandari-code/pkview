@@ -607,7 +607,13 @@ function openAnimeStream(item) {
     episodeSelect.value = currentAnimeEpisode;
     episodeSelect.onchange = (e) => {
         currentAnimeEpisode = parseInt(e.target.value);
-        loadAnimeServer(currentServerIndex);
+        // An uploaded file covers one episode: surface the pinned server only
+        // when the selector is on the episode it was uploaded for, and play it
+        // as soon as it appears — otherwise resume the regular anime servers.
+        const pin = animePinnedStreamFor(currentStreamItem, currentAnimeEpisode);
+        renderAnimePinnedServerTab(pin);
+        if (pin) loadPinnedStream(pin);
+        else loadAnimeServer(currentServerIndex);
     };
 
     // The card stores '?' when the count is unknown — fetch the real number
@@ -623,9 +629,22 @@ function openAnimeStream(item) {
         });
     }
 
-    loadAnimeServer(currentServerIndex);
+    // A pinned upload may cover the opening episode — prefer it over the
+    // default anime server, mirroring the movie/TV flow in openStream.
+    const openingPin = animePinnedStreamFor(currentStreamItem, currentAnimeEpisode);
+    renderAnimePinnedServerTab(openingPin);
+    if (openingPin) loadPinnedStream(openingPin);
+    else loadAnimeServer(currentServerIndex);
     loadTrailer(item);
 }
+
+// Monotonic token for player loads: every real load bumps it, and every async
+// continuation (health probes, server fallbacks, blank-embed timeouts) checks
+// the token it captured so a stale probe can never clobber a newer player —
+// e.g. an in-flight probe replacing a pinned upload that just started.
+let playerLoadSeq = 0;
+function beginPlayerLoad() { return ++playerLoadSeq; }
+function playerLoadIsCurrent(seq) { return seq === playerLoadSeq; }
 
 function loadAnimeServer(index) {
     const prevIndex = currentServerIndex;
@@ -653,7 +672,12 @@ function loadAnimeServer(index) {
         return;
     }
 
+    const seq = beginPlayerLoad();
+    // Only a real embed swap deactivates the pinned pill: external servers
+    // return above and keep whatever player is already running.
+    setPinnedTabActive(false);
     renderAnimeHint(server, currentAnimeLang);
+    hideNativePlayer();
     frame.src = server.url(animeId, currentAnimeEpisode, picked.used);
     renderDownloadSources('anime');
     frame.style.display = 'block';
@@ -662,6 +686,7 @@ function loadAnimeServer(index) {
     // Health-check the host (see loadServer) — fall through to the next
     // live anime server or surface the error panel when all are down.
     probeServerHealth(frame.src).then(alive => {
+        if (!playerLoadIsCurrent(seq)) return; // a newer player took over
         if (alive) {
             markDeadServerTabs('.anime-server-tab', ANIME_SERVERS);
             return;
@@ -670,7 +695,7 @@ function loadAnimeServer(index) {
         if (tab) { tab.classList.add('server-dead'); tab.title = 'Server unreachable right now'; }
         if (currentServerIndex !== index) return; // user already moved on
         firstLiveServerIndex(ANIME_SERVERS, index).then(fallback => {
-            if (currentServerIndex !== index) return;
+            if (!playerLoadIsCurrent(seq) || currentServerIndex !== index) return;
             if (fallback >= 0) {
                 loadAnimeServer(fallback);
             } else {
@@ -693,6 +718,7 @@ function loadAnimeServer(index) {
     // Detect failed embed after a delay
     clearTimeout(window._animeLoadTimeout);
     window._animeLoadTimeout = setTimeout(() => {
+        if (!playerLoadIsCurrent(seq)) return; // a newer player took over
         try {
             // If iframe is still blank/errored, show error
             const doc = frame.contentDocument || frame.contentWindow?.document;
@@ -1647,6 +1673,10 @@ window.addEventListener("DOMContentLoaded", (ev) => {
     const episodeSelect = document.getElementById('episodeSelect');
     if (seasonSelect) {
         seasonSelect.addEventListener('change', async (e) => {
+            // Anime repurposes this select for audio (sub/dub/hindi) and owns it
+            // via openAnimeStream — loadEpisodes here would fetch a bogus TMDB
+            // season and wipe the episode dropdown.
+            if (currentStreamItem && currentStreamItem.media_type === 'anime') return;
             if (currentStreamItem) {
                 const seasonNum = parseInt(e.target.value);
                 await loadEpisodes(currentStreamItem.id, seasonNum);
@@ -1655,6 +1685,10 @@ window.addEventListener("DOMContentLoaded", (ev) => {
     }
     if (episodeSelect) {
         episodeSelect.addEventListener('change', (e) => {
+            // Anime owns this selector too: openAnimeStream's handler reloads
+            // the anime server (or the pinned upload) for the new episode, and
+            // loadServer here would build a movie URL from an AniList id.
+            if (currentStreamItem && currentStreamItem.media_type === 'anime') return;
             currentEpisode = parseInt(e.target.value);
             loadServer(currentServerIndex);
         });
@@ -3267,6 +3301,20 @@ const PINNED_STREAMS = {
         name: 'PlayDrive',
         url: 'https://playdrive.vip/e/AQIDM6IAAsNimQ',
         note: 'carries Hindi, Tamil, Telugu and English audio — pick the track in its player'
+    },
+    // 152677 = The Detective Is Already Dead Season 2 (AniList, Fall 2026).
+    // send.now's page sends X-Frame-Options: SAMEORIGIN (checked 2026-12-23),
+    // so it cannot be embedded — but the page exposes a direct file URL that
+    // serves with Accept-Ranges + Access-Control-Allow-Origin: * and plays in
+    // a plain <video>. `native: true` selects that path. The upload is a single
+    // episode file, so `episode` gates the tab to S02E05 only.
+    'anime:152677': {
+        name: 'Send.now',
+        url: 'https://d0626.usercdn.com/d/7zyq7zvv6cosj4l4xnwfxdnvqek4p3en2junq5owvo62dh6235a5hkrkvfcdxpw32wddsoz5/video.mkv',
+        native: true,
+        episode: 5,
+        externalPage: 'https://send.now/ltf3spp6z25i',
+        note: 'uploaded file: S02E05 · Hindi, English & Japanese audio · 1080p HEVC'
     }
 };
 
@@ -3275,48 +3323,90 @@ function pinnedStreamFor(item) {
     return PINNED_STREAMS[item.media_type + ':' + item.id] || null;
 }
 
+// Anime pins are episode-scoped: an uploaded file covers one episode, so the
+// tab only surfaces when the selector is on the episode it was uploaded for.
+function animePinnedStreamFor(item, episode) {
+    if (!item || item.media_type !== 'anime') return null;
+    const pin = pinnedStreamFor(item);
+    if (!pin) return null;
+    if (pin.episode != null && Number(episode) !== Number(pin.episode)) return null;
+    return pin;
+}
+
 // The pinned pill is not a .server-tab on purpose: every existing loop reads a
 // .server-tab as an index into STREAMING_SERVERS, and a pinned entry has none.
+function ensurePinnedTab(strip, tabId, onClick) {
+    if (!strip) return null;
+    let tab = document.getElementById(tabId);
+    if (!tab) {
+        tab = document.createElement('button');
+        tab.id = tabId;
+        tab.type = 'button';
+        tab.className = 'server-tab-pin';
+        tab.addEventListener('click', onClick);
+        strip.prepend(tab);
+    }
+    return tab;
+}
+
 function renderPinnedServerTab(pin) {
     const strip = document.querySelector('.server-tabs:not(.anime-server-tabs)');
     if (!strip) return;
-    let tab = document.getElementById('pinnedServerTab');
     if (!pin) {
-        if (tab) tab.remove();
+        const old = document.getElementById('pinnedServerTab');
+        if (old) old.remove();
         updateStripScrollCue(strip);
         return;
     }
-    if (!tab) {
-        tab = document.createElement('button');
-        tab.id = 'pinnedServerTab';
-        tab.type = 'button';
-        tab.className = 'server-tab-pin';
-        tab.addEventListener('click', () => {
-            const current = pinnedStreamFor(currentStreamItem);
-            if (current) loadPinnedStream(current);
-        });
-        strip.prepend(tab);
+    const tab = ensurePinnedTab(strip, 'pinnedServerTab', () => {
+        const current = pinnedStreamFor(currentStreamItem);
+        if (current) loadPinnedStream(current);
+    });
+    tab.textContent = pin.name;
+    tab.title = pin.name + ': ' + pin.note;
+    updateStripScrollCue(strip);
+}
+
+// Anime counterpart: the anime strip is a separate element, and its pin is
+// re-resolved against the episode on every click (the selector can move).
+function renderAnimePinnedServerTab(pin) {
+    const strip = document.getElementById('animeServerTabs');
+    if (!strip) return;
+    if (!pin) {
+        const old = document.getElementById('pinnedAnimeServerTab');
+        if (old) old.remove();
+        updateStripScrollCue(strip);
+        return;
     }
+    const tab = ensurePinnedTab(strip, 'pinnedAnimeServerTab', () => {
+        const current = animePinnedStreamFor(currentStreamItem, currentAnimeEpisode);
+        if (current) loadPinnedStream(current);
+    });
     tab.textContent = pin.name;
     tab.title = pin.name + ': ' + pin.note;
     updateStripScrollCue(strip);
 }
 
 function setPinnedTabActive(on) {
-    const tab = document.getElementById('pinnedServerTab');
-    if (tab) tab.classList.toggle('active', !!on);
+    ['pinnedServerTab', 'pinnedAnimeServerTab'].forEach(id => {
+        const tab = document.getElementById(id);
+        if (tab) tab.classList.toggle('active', !!on);
+    });
 }
 
 function loadPinnedStream(pin) {
     const frame = document.getElementById('streamFrame');
     const errorMsg = document.getElementById('serverError');
     if (!frame || !pin) return;
+    beginPlayerLoad(); // cancel in-flight server probes for the older player
+    if (pin.native) { loadNativePinnedStream(pin); return; }
+    hideNativePlayer();
     frame.src = pin.url;
     frame.style.display = 'block';
     errorMsg.style.display = 'none';
     // Only the pinned pill may look selected: a leftover highlight on a real
     // server pill would claim two players are active at once.
-    document.querySelectorAll('.server-tab').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.server-tab, .anime-server-tab').forEach(tab => tab.classList.remove('active'));
     setPinnedTabActive(true);
     const hint = document.getElementById('playerHint');
     if (hint) {
@@ -3327,6 +3417,68 @@ function loadPinnedStream(pin) {
     }
     renderDownloadSources(currentStreamItem.media_type === 'anime' ? 'anime' : (currentStreamItem.media_type === 'tv' ? 'tv' : 'movie'));
     keepActiveTabVisible(document.getElementById('pinnedServerTab'));
+}
+
+// A pinned upload can be a raw file (native: true) rather than an embeddable
+// page: hosts like send.now send X-Frame-Options: SAMEORIGIN, so their page
+// cannot be iframed, but their direct file URL plays in our own <video>.
+function loadNativePinnedStream(pin) {
+    const frame = document.getElementById('streamFrame');
+    const errorMsg = document.getElementById('serverError');
+    const video = document.getElementById('nativePlayer');
+    if (!video || !pin) return;
+    if (frame) { frame.src = ''; frame.style.display = 'none'; }
+    if (errorMsg) errorMsg.style.display = 'none';
+    video.style.display = 'block';
+    video.onerror = () => showNativePlayerFallback(pin);
+    video.src = pin.url;
+    video.load();
+    const autoplay = video.play();
+    if (autoplay && typeof autoplay.catch === 'function') autoplay.catch(() => {});
+    document.querySelectorAll('.server-tab, .anime-server-tab').forEach(tab => tab.classList.remove('active'));
+    setPinnedTabActive(true);
+    const hint = document.getElementById('playerHint');
+    if (hint) {
+        hint.style.display = 'flex';
+        hint.className = 'player-hint supports-audio';
+        hint.innerHTML = '<i class="fas fa-volume-high"></i><span><strong>' + pin.name +
+            '</strong> — ' + pin.note + '.</span>';
+    }
+    const kind = currentStreamItem?.media_type === 'anime' ? 'anime' : (currentStreamItem?.media_type === 'tv' ? 'tv' : 'movie');
+    renderDownloadSources(kind);
+    keepActiveTabVisible(document.getElementById('pinnedAnimeServerTab') || document.getElementById('pinnedServerTab'));
+}
+
+// The upload is HEVC (H.265) in MKV, which not every machine can decode —
+// surface a fallback that still reaches the source instead of a dead player.
+function showNativePlayerFallback(pin) {
+    const video = document.getElementById('nativePlayer');
+    const errorMsg = document.getElementById('serverError');
+    if (!video || video.style.display === 'none') return; // user already moved on
+    video.style.display = 'none';
+    video.removeAttribute('src');
+    if (!errorMsg) return;
+    errorMsg.style.display = 'flex';
+    const p = errorMsg.querySelector('p');
+    if (p && pin.externalPage) {
+        p.innerHTML = '⚠️ This upload is an HEVC (H.265) file your browser cannot decode. ' +
+            '<a href="' + pin.externalPage + '" target="_blank" rel="noopener" ' +
+            'style="color:#ff9000;font-weight:700;text-decoration:underline;">Open it on send.now</a> ' +
+            'or pick another server.';
+    }
+}
+
+// Stop the native player (and its download) whenever any iframe server takes
+// over — two active players would fight over the same modal.
+function hideNativePlayer() {
+    const video = document.getElementById('nativePlayer');
+    if (!video) return;
+    if (video.getAttribute('src')) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+    }
+    video.style.display = 'none';
 }
 
 // Load streaming server
@@ -3357,6 +3509,8 @@ function loadServer(index, opts = {}) {
         return;
     }
 
+    const seq = beginPlayerLoad();
+    hideNativePlayer();
     frame.src = buildStreamUrl(server, currentStreamItem, preferredLang);
     renderPlayerHint(server, preferredLang);
     renderDownloadSources(currentStreamItem.media_type === 'anime' ? 'anime' : (currentStreamItem.media_type === 'tv' ? 'tv' : 'movie'));
@@ -3368,6 +3522,7 @@ function loadServer(index, opts = {}) {
     // host is unreachable, transparently move to the first live server —
     // and if none respond, surface the error panel with a retry.
     probeServerHealth(frame.src).then(alive => {
+        if (!playerLoadIsCurrent(seq)) return; // a newer player took over
         if (alive) {
             markDeadServerTabs('.server-tab', STREAMING_SERVERS);
             return;
@@ -3377,7 +3532,7 @@ function loadServer(index, opts = {}) {
         // An explicit click on a dead server stays put — the user insisted.
         if (opts.force || currentServerIndex !== index) return;
         firstLiveServerIndex(STREAMING_SERVERS, index).then(fallback => {
-            if (currentServerIndex !== index) return;
+            if (!playerLoadIsCurrent(seq) || currentServerIndex !== index) return;
             if (fallback >= 0) {
                 loadServer(fallback);
             } else {
@@ -3489,6 +3644,8 @@ function closeStream() {
     if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') lastModalTrigger.focus();
     lastModalTrigger = null;
     renderPinnedServerTab(null);
+    renderAnimePinnedServerTab(null);
+    hideNativePlayer();
     streamFrame.src = '';
     streamFrame.style.display = 'block';
     trailerFrame.src = '';
