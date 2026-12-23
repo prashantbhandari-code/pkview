@@ -3,13 +3,13 @@
 :root {
   --primary-color: #0a0e27;
   --secondary-color: #151a3a;
-  --accent: #e94560;
-  --accent-glow: rgba(233, 69, 96, 0.4);
+  --accent: #ff9000;
+  --accent-glow: rgba(255, 144, 0, 0.4);
   --glass-bg: rgba(21, 26, 58, 0.7);
   --glass-border: rgba(255, 255, 255, 0.08);
   --text-primary: #ffffff;
   --text-secondary: #a0aec0;
-  --gradient-1: linear-gradient(135deg, #e94560 0%, #ff6b6b 50%, #ffa502 100%);
+  --gradient-1: linear-gradient(135deg, #ff9000 0%, #ff7a3d 50%, #ffa502 100%);
   --gradient-2: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   --gradient-3: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
 }
@@ -25,7 +25,7 @@ html {
 body {
   background: var(--primary-color);
   background-image: 
-    radial-gradient(ellipse at 20% 50%, rgba(233, 69, 96, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 50%, rgba(255, 144, 0, 0.08) 0%, transparent 50%),
     radial-gradient(ellipse at 80% 20%, rgba(102, 126, 234, 0.08) 0%, transparent 50%),
     radial-gradient(ellipse at 50% 100%, rgba(118, 75, 162, 0.06) 0%, transparent 50%);
   background-attachment: fixed;
@@ -45,7 +45,7 @@ body::-webkit-scrollbar-thumb {
 }
 
 body::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #ff6b6b, #ffa502);
+  background: linear-gradient(135deg, #ff7a3d, #ffa502);
 }
 
 body::-webkit-scrollbar-track {
@@ -84,7 +84,7 @@ body::-webkit-scrollbar-track {
 .brand-icon {
   width: 38px;
   height: 38px;
-  background: linear-gradient(135deg, var(--accent), #ff6b6b);
+  background: linear-gradient(135deg, var(--accent), #ff7a3d);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -224,7 +224,7 @@ body::-webkit-scrollbar-track {
 }
 
 .hub-btn.active {
-  background: linear-gradient(135deg, var(--accent), #ff6b6b);
+  background: linear-gradient(135deg, var(--accent), #ff7a3d);
   border-color: transparent;
   color: #fff;
   box-shadow: 0 4px 12px var(--accent-glow);
@@ -262,7 +262,7 @@ body::-webkit-scrollbar-track {
     -225deg,
     #231557 0%,
     #44107a 29%,
-    #ff1361 67%,
+    #ff9000 67%,
     #fff800 100%
   );
   background-size: auto auto;
@@ -332,7 +332,7 @@ body::-webkit-scrollbar-track {
   outline: none;
   background: rgba(255, 255, 255, 0.1);
   border-color: var(--accent);
-  box-shadow: 0 0 24px var(--accent-glow), 0 0 40px rgba(233, 69, 96, 0.12);
+  box-shadow: 0 0 24px var(--accent-glow), 0 0 40px rgba(255, 144, 0, 0.12);
 }
 
 @media only screen and (min-width: 900px) {
@@ -383,9 +383,9 @@ main > .error-state {
 .movie:hover, .tvshow:hover {
   cursor: pointer;
   box-shadow: 
-    0 20px 40px rgba(233, 69, 96, 0.25),
-    0 0 0 1px rgba(233, 69, 96, 0.3),
-    0 0 60px rgba(233, 69, 96, 0.1);
+    0 20px 40px rgba(255, 144, 0, 0.25),
+    0 0 0 1px rgba(255, 144, 0, 0.3),
+    0 0 60px rgba(255, 144, 0, 0.1);
   transform: translateY(-8px) scale(1.02);
   z-index: 2;
 }
@@ -442,8 +442,8 @@ main > .error-state {
 
 .content-grid .movie:hover, .content-grid .tvshow:hover, .content-grid .anime-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 10px 28px rgba(233, 69, 96, 0.2);
-  border-color: rgba(233, 69, 96, 0.3);
+  box-shadow: 0 10px 28px rgba(255, 144, 0, 0.2);
+  border-color: rgba(255, 144, 0, 0.3);
 }
 
 .movie img, .tvshow img, .content-grid .movie img, .content-grid .tvshow img, .content-grid .anime-card img {
@@ -512,7 +512,7 @@ body.light-theme .movie-info span.nr {
 
 .movie-info .favorite-btn:hover {
   transform: scale(1.2);
-  color: #ff1361;
+  color: #ff9000;
 }
 
 .movie-info .favorite-btn svg {
@@ -628,8 +628,8 @@ body.light-theme .movie-info span.nr {
 
 .content-grid .movie:hover, .content-grid .tvshow:hover, .content-grid .anime-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 10px 28px rgba(233, 69, 96, 0.2);
-  border-color: rgba(233, 69, 96, 0.3);
+  box-shadow: 0 10px 28px rgba(255, 144, 0, 0.2);
+  border-color: rgba(255, 144, 0, 0.3);
 }
 
 .movie img, .tvshow img, .content-grid .movie img, .content-grid .tvshow img, .content-grid .anime-card img {
@@ -700,7 +700,7 @@ body.light-theme .movie-info span.nr {
 }
 
 .page.active {
-  background: linear-gradient(135deg, var(--accent), #ff6b6b);
+  background: linear-gradient(135deg, var(--accent), #ff7a3d);
   color: #fff;
   border-color: transparent;
   box-shadow: 0 4px 12px var(--accent-glow);
@@ -722,8 +722,8 @@ body.light-theme .movie-info span.nr {
 }
 
 .top-icon:hover {
-  background: rgba(233, 69, 96, 0.25);
-  border-color: rgba(233, 69, 96, 0.35);
+  background: rgba(255, 144, 0, 0.25);
+  border-color: rgba(255, 144, 0, 0.35);
   transform: translateY(-3px);
   color: grey;
 }
@@ -869,7 +869,7 @@ body.light-theme .movie-info span.nr {
 }
 
 .nav-link.active {
-  background: linear-gradient(135deg, var(--accent), #ff6b6b);
+  background: linear-gradient(135deg, var(--accent), #ff7a3d);
   color: #fff;
   box-shadow: 0 4px 14px var(--accent-glow);
 }
@@ -885,7 +885,7 @@ body.light-theme .movie-info span.nr {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(233, 69, 96, 0.1), rgba(255, 107, 107, 0.1));
+  background: linear-gradient(135deg, rgba(255, 144, 0, 0.1), rgba(255, 122, 61, 0.1));
   opacity: 0;
   transition: opacity 0.3s;
   z-index: -1;
@@ -893,7 +893,7 @@ body.light-theme .movie-info span.nr {
 
 .nav-link:hover {
   color: #fff;
-  border-color: rgba(233, 69, 96, 0.3);
+  border-color: rgba(255, 144, 0, 0.3);
 }
 
 .nav-link:hover::before {
@@ -932,7 +932,7 @@ body.light-theme .nav-link:hover {
 
 body.light-theme .nav-link.active {
   color: #fff;
-  background-color: #ff1361;
+  background-color: #ff9000;
 }
 
 .scrollable-tabs-container:hover {
@@ -1005,8 +1005,8 @@ body.light-theme .nav-link.active {
 }
 
 .scrollable-tabs-container .tag:hover {
-  background: rgba(233, 69, 96, 0.15);
-  border-color: rgba(233, 69, 96, 0.3);
+  background: rgba(255, 144, 0, 0.15);
+  border-color: rgba(255, 144, 0, 0.3);
   color: #fff;
 }
 
@@ -1116,7 +1116,7 @@ body.light-theme .footer-link {
 }
 
 body.light-theme .footer-link:hover {
-  color: #e94560;
+  color: #ff9000;
 }
 
 .copy {
@@ -1205,7 +1205,7 @@ svg:not(.svg-inline--fa) {
 
 #topBtn:hover {
   transform: translateY(-4px) scale(1.1);
-  box-shadow: 0 12px 35px rgba(233, 69, 96, 0.5);
+  box-shadow: 0 12px 35px rgba(255, 144, 0, 0.5);
 }
 
 .top-icon {
@@ -1312,7 +1312,7 @@ hr {
   right: 0;
   bottom: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(233,69,96,0.35), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 144, 0,0.35), transparent);
   opacity: 0.7;
 }
 
@@ -1340,11 +1340,11 @@ hr {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #ff1361 0%, #ff6b35 100%);
+  background: linear-gradient(135deg, #ff9000 0%, #ff6b35 100%);
   color: #fff;
   font-size: 0.7rem;
   border-radius: 9px;
-  box-shadow: 0 4px 14px rgba(255, 19, 97, 0.35);
+  box-shadow: 0 4px 14px rgba(255, 144, 0, 0.35);
 }
 
 .stream-controls {
@@ -1375,14 +1375,14 @@ hr {
 }
 
 .lang-select:hover {
-  border-color: rgba(255, 19, 97, 0.45);
+  border-color: rgba(255, 144, 0, 0.45);
   background-color: rgba(255, 255, 255, 0.09);
   color: #fff;
 }
 
 .lang-select:focus {
-  border-color: #ff1361;
-  box-shadow: 0 0 0 3px rgba(255, 19, 97, 0.18);
+  border-color: #ff9000;
+  box-shadow: 0 0 0 3px rgba(255, 144, 0, 0.18);
 }
 
 .lang-select option {
@@ -1460,10 +1460,10 @@ hr {
 
 .close-stream:hover {
   color: #fff;
-  background: #ff1361;
-  border-color: #ff1361;
+  background: #ff9000;
+  border-color: #ff9000;
   transform: rotate(90deg) scale(1.03);
-  box-shadow: 0 6px 18px rgba(255, 19, 97, 0.35);
+  box-shadow: 0 6px 18px rgba(255, 144, 0, 0.35);
 }
 
 /* Pinned per-title server pill (see PINNED_STREAMS). Same shape as a server
@@ -1493,9 +1493,9 @@ hr {
 
 .server-tab-pin.active {
   color: #fff;
-  background: linear-gradient(135deg, #ff1361 0%, #ff4d6a 55%, #ff7a3d 100%);
+  background: linear-gradient(135deg, #ff9000 0%, #ffa42a 55%, #ff7a3d 100%);
   border-color: transparent;
-  box-shadow: 0 6px 18px rgba(255, 19, 97, 0.35), 0 1px 0 rgba(255, 255, 255, 0.15) inset;
+  box-shadow: 0 6px 18px rgba(255, 144, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.15) inset;
 }
 
 /* Server Tabs - pill design */
@@ -1562,9 +1562,9 @@ hr {
 
 .server-tab.active {
   color: #fff;
-  background: linear-gradient(135deg, #ff1361 0%, #ff4d6a 55%, #ff7a3d 100%);
+  background: linear-gradient(135deg, #ff9000 0%, #ffa42a 55%, #ff7a3d 100%);
   border-color: transparent;
-  box-shadow: 0 6px 18px rgba(255, 19, 97, 0.35), 0 1px 0 rgba(255,255,255,0.15) inset;
+  box-shadow: 0 6px 18px rgba(255, 144, 0, 0.35), 0 1px 0 rgba(255,255,255,0.15) inset;
   text-shadow: none;
 }
 
@@ -1645,7 +1645,7 @@ hr {
 }
 
 .anime-server-tab.active {
-  color: #ff1361;
+  color: #ff9000;
 }
 
 .anime-server-tab.active::after {
@@ -1656,9 +1656,9 @@ hr {
   transform: translateX(-50%);
   width: 30px;
   height: 3px;
-  background: #ff1361;
+  background: #ff9000;
   border-radius: 3px 3px 0 0;
-  box-shadow: 0 0 10px rgba(255, 19, 97, 0.6);
+  box-shadow: 0 0 10px rgba(255, 144, 0, 0.6);
 }
 
 /* Season/Episode Selector */
@@ -1746,7 +1746,7 @@ hr {
 }
 
 .trailer-btn {
-  background: linear-gradient(135deg, #ff1361, #ff6b35);
+  background: linear-gradient(135deg, #ff9000, #ff6b35);
   color: #fff;
   border: none;
   border-radius: 999px;
@@ -1757,12 +1757,12 @@ hr {
   letter-spacing: 0.02em;
   cursor: pointer;
   transition: all 0.25s;
-  box-shadow: 0 6px 22px rgba(255, 19, 97, 0.32), 0 1px 0 rgba(255,255,255,0.2) inset;
+  box-shadow: 0 6px 22px rgba(255, 144, 0, 0.32), 0 1px 0 rgba(255,255,255,0.2) inset;
 }
 
 .trailer-btn:hover {
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 10px 30px rgba(255, 19, 97, 0.45), 0 1px 0 rgba(255,255,255,0.2) inset;
+  box-shadow: 0 10px 30px rgba(255, 144, 0, 0.45), 0 1px 0 rgba(255,255,255,0.2) inset;
   filter: brightness(1.05);
 }
 
@@ -1773,13 +1773,13 @@ hr {
 /* Download variant — calm outline style so Trailer stays primary */
 .trailer-btn.download-btn {
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 19, 97, 0.4);
+  border: 1px solid rgba(255, 144, 0, 0.4);
   box-shadow: none;
 }
 
 .trailer-btn.download-btn:hover {
-  background: rgba(255, 19, 97, 0.14);
-  box-shadow: 0 6px 18px rgba(255, 19, 97, 0.25);
+  background: rgba(255, 144, 0, 0.14);
+  box-shadow: 0 6px 18px rgba(255, 144, 0, 0.25);
 }
 
 body.light-theme .trailer-btn.download-btn {
@@ -1829,7 +1829,7 @@ body.light-theme .trailer-btn.download-btn:hover {
 
 .watchnow:hover {
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 8px 30px rgba(233, 69, 96, 0.5);
+  box-shadow: 0 8px 30px rgba(255, 144, 0, 0.5);
 }
 
 /* ===== Responsive Stream Modal ===== */
@@ -2025,8 +2025,8 @@ body.light-theme .theme-toggle .moon-icon {
 
 .clear-all {
   background: none;
-  border: 1px solid #ff1361;
-  color: #ff1361;
+  border: 1px solid #ff9000;
+  color: #ff9000;
   padding: 6px 12px;
   border-radius: 4px;
   cursor: pointer;
@@ -2035,7 +2035,7 @@ body.light-theme .theme-toggle .moon-icon {
 }
 
 .clear-all:hover {
-  background-color: #ff1361;
+  background-color: #ff9000;
   color: #fff;
 }
 
@@ -2108,7 +2108,7 @@ body.light-theme .theme-toggle .moon-icon {
 }
 
 .close-season:hover {
-  color: #ff1361;
+  color: #ff9000;
 }
 
 .season-grid {
@@ -2165,9 +2165,9 @@ body.light-theme .theme-toggle .moon-icon {
 .skeleton {
   background: linear-gradient(
     90deg,
-    rgba(233, 69, 96, 0.05) 25%,
-    rgba(233, 69, 96, 0.12) 50%,
-    rgba(233, 69, 96, 0.05) 75%
+    rgba(255, 144, 0, 0.05) 25%,
+    rgba(255, 144, 0, 0.12) 50%,
+    rgba(255, 144, 0, 0.05) 75%
   );
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.8s ease-in-out infinite;
@@ -2235,7 +2235,7 @@ body.light-theme .theme-toggle .moon-icon {
 .spinner {
   width: 50px;
   height: 50px;
-  border: 3px solid rgba(233, 69, 96, 0.2);
+  border: 3px solid rgba(255, 144, 0, 0.2);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -2345,7 +2345,7 @@ body.light-theme {
 body.light-theme {
   background: var(--primary-color);
   background-image: 
-    radial-gradient(ellipse at 20% 50%, rgba(233, 69, 96, 0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 50%, rgba(255, 144, 0, 0.05) 0%, transparent 50%),
     radial-gradient(ellipse at 80% 20%, rgba(102, 126, 234, 0.05) 0%, transparent 50%);
 }
 
@@ -2364,7 +2364,7 @@ body.light-theme .nav-link {
 
 body.light-theme .nav-link:hover {
   color: #1a202c;
-  border-color: rgba(233, 69, 96, 0.3);
+  border-color: rgba(255, 144, 0, 0.3);
 }
 
 body.light-theme .movie,
@@ -2379,8 +2379,8 @@ body.light-theme .skeleton-card {
 body.light-theme .movie:hover,
 body.light-theme .tvshow:hover {
   box-shadow: 
-    0 20px 40px rgba(233, 69, 96, 0.15),
-    0 0 0 1px rgba(233, 69, 96, 0.2);
+    0 20px 40px rgba(255, 144, 0, 0.15),
+    0 0 0 1px rgba(255, 144, 0, 0.2);
 }
 
 body.light-theme .movie-info,
@@ -2397,7 +2397,7 @@ body.light-theme .movie-info .favorite-btn {
 }
 
 body.light-theme .movie-info .favorite-btn:hover {
-  color: #ff1361;
+  color: #ff9000;
 }
 
 body.light-theme .overview {
@@ -2473,12 +2473,12 @@ body.light-theme .page {
 }
 
 body.light-theme .page:hover:not(.disabled) {
-  background-color: rgba(255, 19, 97, 0.15);
-  color: #ff1361;
+  background-color: rgba(255, 144, 0, 0.15);
+  color: #ff9000;
 }
 
 body.light-theme #current {
-  background: linear-gradient(135deg, #ff1361, #ff6b35);
+  background: linear-gradient(135deg, #ff9000, #ff6b35);
   color: #fff;
 }
 
@@ -2518,7 +2518,7 @@ body.light-theme .lang-select {
 }
 
 body.light-theme .lang-select:hover {
-  border-color: #ff1361;
+  border-color: #ff9000;
 }
 
 body.light-theme .lang-select option {
@@ -2533,7 +2533,7 @@ body.light-theme .close-stream {
 }
 
 body.light-theme .close-stream:hover {
-  background: #ff1361;
+  background: #ff9000;
   color: #fff;
 }
 
@@ -2572,7 +2572,7 @@ body.light-theme .anime-server-tab:hover {
 }
 
 body.light-theme .anime-server-tab.active {
-  color: #ff1361;
+  color: #ff9000;
 }
 
 body.light-theme .player-hint {
@@ -2668,15 +2668,15 @@ body.light-theme .tab-flag.external {
 
 .dl-source i {
   font-size: 0.68rem;
-  color: #ff1361;
+  color: #ff9000;
 }
 
 .dl-source:hover {
-  background: #ff1361;
-  border-color: #ff1361;
+  background: #ff9000;
+  border-color: #ff9000;
   color: #fff;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(255, 19, 97, 0.35);
+  box-shadow: 0 6px 16px rgba(255, 144, 0, 0.35);
 }
 
 .dl-source:hover i {
@@ -2699,8 +2699,8 @@ body.light-theme .dl-source {
 }
 
 body.light-theme .dl-source:hover {
-  background: #ff1361;
-  border-color: #ff1361;
+  background: #ff9000;
+  border-color: #ff9000;
   color: #fff;
 }
 
@@ -2735,7 +2735,7 @@ body.light-theme .trailer-section {
 }
 
 body.light-theme .watchnow {
-  background: linear-gradient(135deg, #ff1361, #ff6b35);
+  background: linear-gradient(135deg, #ff9000, #ff6b35);
 }
 
 body.light-theme .close-stream,
@@ -3172,7 +3172,7 @@ body.light-theme .episode-btn.watched {
   background: #0d1117;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 19, 97, 0.3);
+  border: 1px solid rgba(255, 144, 0, 0.3);
 }
 
 .live-player-header {
@@ -3201,8 +3201,8 @@ body.light-theme .episode-btn.watched {
 }
 
 .live-player-close:hover {
-  color: #ff1361;
-  background-color: rgba(255, 19, 97, 0.15);
+  color: #ff9000;
+  background-color: rgba(255, 144, 0, 0.15);
 }
 
 /* Sports server tabs */
@@ -3241,8 +3241,8 @@ body.light-theme .episode-btn.watched {
 
 .sports-server-tab.active {
   color: #fff;
-  border-bottom-color: #ff1361;
-  background: rgba(255, 19, 97, 0.1);
+  border-bottom-color: #ff9000;
+  background: rgba(255, 144, 0, 0.1);
 }
 
 body.light-theme .live-sports-server-tabs {
@@ -3262,7 +3262,7 @@ body.light-theme .sports-server-tab:hover {
 body.light-theme .sports-server-tab.active {
   color: #fff;
   background: #141a2e;
-  border-bottom-color: #ff1361;
+  border-bottom-color: #ff9000;
 }
 
 .live-player-frame {
@@ -3371,7 +3371,7 @@ body.light-theme .live-player-close {
 .live-match-card {
     min-width: 180px;
     background: linear-gradient(135deg, #1a1a2e, #16213e);
-    border: 1px solid #e94560;
+    border: 1px solid #ff9000;
     border-radius: 12px;
     padding: 14px;
     cursor: pointer;
@@ -3398,7 +3398,7 @@ body.light-theme .live-player-close {
 
 .live-match-status {
     font-size: 11px;
-    color: #e94560;
+    color: #ff9000;
     margin-top: 4px;
 }
 
@@ -3444,7 +3444,7 @@ body.light-theme .live-player-close {
 }
 
 .nepali-banner-tag {
-    background: #e94560;
+    background: #ff9000;
     color: white;
     padding: 4px 12px;
     border-radius: 4px;
@@ -3475,7 +3475,7 @@ body.light-theme .live-player-close {
 }
 
 .nepali-banner-btn {
-    background: #e94560;
+    background: #ff9000;
     color: white;
     border: none;
     padding: 12px 32px;
@@ -3577,7 +3577,7 @@ body.light-theme .live-match-league {
   color: rgba(255, 255, 255, 0.8);
   background: rgba(21, 26, 58, 0.5);
   border-radius: 20px;
-  border: 1px solid rgba(233, 69, 96, 0.2);
+  border: 1px solid rgba(255, 144, 0, 0.2);
   margin: 20px;
 }
 
@@ -3623,7 +3623,7 @@ body.light-theme .error-state {
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 20% 50%, rgba(233, 69, 96, 0.12), transparent 55%),
+  background: radial-gradient(ellipse at 20% 50%, rgba(255, 144, 0, 0.12), transparent 55%),
     radial-gradient(ellipse at 80% 30%, rgba(102, 126, 234, 0.1), transparent 50%);
 }
 
@@ -3644,8 +3644,8 @@ body.light-theme .error-state {
   gap: 0.4rem;
   padding: 0.45rem 1.1rem;
   border-radius: 100px;
-  background: rgba(233, 69, 96, 0.14);
-  border: 1px solid rgba(233, 69, 96, 0.35);
+  background: rgba(255, 144, 0, 0.14);
+  border: 1px solid rgba(255, 144, 0, 0.35);
   font-size: 0.8rem;
   font-weight: 700;
   color: #ff8a92;
@@ -3714,7 +3714,7 @@ body.light-theme .error-state {
 }
 
 .hero-cta {
-  background: linear-gradient(135deg, var(--accent), #ff6b6b);
+  background: linear-gradient(135deg, var(--accent), #ff7a3d);
   color: #fff;
   box-shadow: 0 4px 18px var(--accent-glow);
 }
@@ -3740,13 +3740,13 @@ body.light-theme .error-state {
 .spotlight-slide { min-height: 400px; background-size: cover; background-position: center 25%; display: flex; align-items: flex-end; padding: 38px; position: relative; }
 .spotlight-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,14,39,0.85), transparent 45%); pointer-events: none; }
 .spotlight-content { position: relative; z-index: 2; max-width: 620px; }
-.spotlight-tag { display: inline-block; background: linear-gradient(135deg, #ff1361, #6c63ff); color: #fff; padding: 4px 14px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+.spotlight-tag { display: inline-block; background: linear-gradient(135deg, #ff9000, #6c63ff); color: #fff; padding: 4px 14px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
 .spotlight-title { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 800; color: #fff; margin: 0 0 10px; line-height: 1.15; text-shadow: 0 3px 14px rgba(0,0,0,0.6); }
 .spotlight-meta { display: flex; gap: 10px; align-items: center; color: rgba(255,255,255,0.85); font-size: 0.95rem; margin-bottom: 12px; flex-wrap: wrap; }
 .spotlight-score { color: #ffd700; font-weight: 700; }
 .spotlight-desc { color: rgba(255,255,255,0.75); font-size: 0.9rem; line-height: 1.55; margin-bottom: 18px; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; }
-.spotlight-watch { background: linear-gradient(135deg, #ff1361, #e11d48); color: #fff; border: none; padding: 13px 30px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 6px 22px rgba(255,19,97,0.45); }
-.spotlight-watch:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255,19,97,0.6); }
+.spotlight-watch { background: linear-gradient(135deg, #ff9000, #e11d48); color: #fff; border: none; padding: 13px 30px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 6px 22px rgba(255, 144, 0,0.45); }
+.spotlight-watch:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255, 144, 0,0.6); }
 .spotlight-dots { position: absolute; bottom: 18px; right: 30px; display: flex; gap: 8px; z-index: 3; }
 @media screen and (max-width: 768px) {
   .spotlight-slide { min-height: 300px; padding: 22px; background-position: center; }
@@ -3758,27 +3758,27 @@ body.light-theme .error-state {
 .anime-hero { margin-bottom: 20px; border-radius: 16px; overflow: hidden; position: relative; }
 .anime-hero-slide { min-height: 350px; background-size: cover; background-position: center top; display: flex; align-items: flex-end; padding: 30px; position: relative; }
 .anime-hero-content { position: relative; z-index: 2; max-width: 600px; }
-.anime-hero-format { display: inline-block; background: linear-gradient(135deg, #ff1361, #6c63ff); color: #fff; padding: 3px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; margin-bottom: 10px; }
+.anime-hero-format { display: inline-block; background: linear-gradient(135deg, #ff9000, #6c63ff); color: #fff; padding: 3px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; margin-bottom: 10px; }
 .anime-hero-title { font-size: 2rem; font-weight: 800; color: #fff; margin: 0 0 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
 .anime-hero-meta { display: flex; gap: 8px; color: rgba(255,255,255,0.85); font-size: 0.9rem; margin-bottom: 10px; }
 .anime-hero-score { color: #ffd700; font-weight: 700; }
 .anime-hero-desc { color: rgba(255,255,255,0.75); font-size: 0.85rem; line-height: 1.5; margin-bottom: 12px; }
 .anime-hero-genres { color: rgba(255,255,255,0.6); font-size: 0.8rem; margin-bottom: 16px; }
-.anime-hero-watch { background: linear-gradient(135deg, #ff1361, #e11d48); color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(255,19,97,0.4); }
-.anime-hero-watch:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,19,97,0.6); }
+.anime-hero-watch { background: linear-gradient(135deg, #ff9000, #e11d48); color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(255, 144, 0,0.4); }
+.anime-hero-watch:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 144, 0,0.6); }
 .anime-hero-dots { position: absolute; bottom: 15px; right: 30px; display: flex; gap: 8px; z-index: 2; }
 .hero-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: all 0.3s ease; }
-.hero-dot.active { background: #ff1361; box-shadow: 0 0 8px rgba(255,19,97,0.6); }
+.hero-dot.active { background: #ff9000; box-shadow: 0 0 8px rgba(255, 144, 0,0.6); }
 
 /* === Anime Sort Bar === */
 .anime-sort-bar { display: flex; gap: 8px; padding: 10px 20px; justify-content: center; margin-bottom: 15px; }
 .sort-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); padding: 8px 20px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.3s ease; font-family: 'Poppins', sans-serif; }
 .sort-btn:hover { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9); }
-.sort-btn.active { background: linear-gradient(135deg, #ff1361, #e11d48); color: #fff; border-color: transparent; box-shadow: 0 2px 10px rgba(255,19,97,0.4); }
+.sort-btn.active { background: linear-gradient(135deg, #ff9000, #e11d48); color: #fff; border-color: transparent; box-shadow: 0 2px 10px rgba(255, 144, 0,0.4); }
 
 /* === Anime Card (Miruro-style) === */
 .anime-card { display: flex; flex-direction: column; background: linear-gradient(145deg, #1a1a2e 0%, #16213e 100%); border-radius: 14px; overflow: hidden; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid rgba(255,255,255,0.05); }
-.anime-card:hover { transform: translateY(-8px); box-shadow: 0 12px 40px rgba(255,19,97,0.15); border-color: rgba(255,19,97,0.2); }
+.anime-card:hover { transform: translateY(-8px); box-shadow: 0 12px 40px rgba(255, 144, 0,0.15); border-color: rgba(255, 144, 0,0.2); }
 .anime-card-poster { position: relative; overflow: hidden; }
 .anime-card-poster img { width: 100%; aspect-ratio: 3/4; object-fit: cover; transition: transform 0.5s ease; }
 .anime-card:hover .anime-card-poster img { transform: scale(1.05); }
@@ -3806,16 +3806,16 @@ body.light-theme .error-state {
 .broadcast-text { color: rgba(255,255,255,0.7); }
 .anime-source { font-size: 0.7rem; color: rgba(255,255,255,0.35); margin-top: 2px; }
 .anime-card-actions { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; }
-.anime-watch-btn { flex: 1; background: linear-gradient(135deg, #ff1361, #e11d48); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
-.anime-watch-btn:hover { box-shadow: 0 4px 15px rgba(255,19,97,0.4); transform: translateY(-1px); }
+.anime-watch-btn { flex: 1; background: linear-gradient(135deg, #ff9000, #e11d48); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+.anime-watch-btn:hover { box-shadow: 0 4px 15px rgba(255, 144, 0,0.4); transform: translateY(-1px); }
 .anime-overview-meta { font-size: 0.75rem; color: #aaa; margin-bottom: 6px; }
 .anime-relation { font-size: 0.8rem; color: #6c63ff; margin: 8px 0; font-weight: 500; }
 
 /* === Anime Community Block === */
 .anime-community { padding: 20px; text-align: center; }
-.anime-community-inner { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 16px 24px; background: linear-gradient(135deg, rgba(108,99,255,0.1), rgba(255,19,97,0.1)); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
+.anime-community-inner { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 16px 24px; background: linear-gradient(135deg, rgba(108,99,255,0.1), rgba(255, 144, 0,0.1)); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
 .anime-community-inner span { color: rgba(255,255,255,0.5); font-size: 0.85rem; }
-.community-link { color: #ff1361; text-decoration: none; font-weight: 600; font-size: 0.85rem; transition: color 0.3s; }
+.community-link { color: #ff9000; text-decoration: none; font-weight: 600; font-size: 0.85rem; transition: color 0.3s; }
 .community-link:hover { color: #ff6b9d; }
 
 /* === Light Theme Anime === */
@@ -3829,7 +3829,7 @@ body.light-theme .anime-source { color: rgba(0,0,0,0.4); }
 body.light-theme .anime-overview-meta { color: #666; }
 body.light-theme .sort-btn { background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.1); color: rgba(0,0,0,0.5); }
 body.light-theme .sort-btn:hover { background: rgba(0,0,0,0.1); color: rgba(0,0,0,0.8); }
-body.light-theme .anime-community-inner { background: linear-gradient(135deg, rgba(108,99,255,0.05), rgba(255,19,97,0.05)); border-color: rgba(0,0,0,0.08); }
+body.light-theme .anime-community-inner { background: linear-gradient(135deg, rgba(108,99,255,0.05), rgba(255, 144, 0,0.05)); border-color: rgba(0,0,0,0.08); }
 body.light-theme .anime-community-inner span { color: rgba(0,0,0,0.5); }
 
 /* ============================================
@@ -3884,7 +3884,7 @@ body::before {
   position: fixed;
   inset: 0;
   background: 
-    radial-gradient(ellipse at 0% 0%, rgba(233, 69, 96, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 0% 0%, rgba(255, 144, 0, 0.06) 0%, transparent 50%),
     radial-gradient(ellipse at 100% 100%, rgba(102, 126, 234, 0.06) 0%, transparent 50%);
   pointer-events: none;
   z-index: 0;
@@ -4543,7 +4543,7 @@ body.light-theme .footer-bottom p {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #ff1361 0%, #ff7a3d 100%);
+  background: linear-gradient(135deg, #ff9000 0%, #ff7a3d 100%);
   color: #fff;
   font-size: 0.95rem;
 }

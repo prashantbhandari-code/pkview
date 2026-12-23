@@ -1,0 +1,523 @@
+/* ============================================================
+   redesign.css — hdplay4u-style visual layer for pkview.
+   Loaded AFTER style.css so these rules win over the base theme.
+   Reference: hdplay4u.tv design tokens
+     bg #090b12 · accent #ff9000 · muted #9aa3b5 · line #ffffff14
+     display font Syne · body font Figtree · radius 16/10
+   ============================================================ */
+
+:root {
+  /* hdplay4u palette */
+  --bg: #090b12;
+  --surface: #0f121b;
+  --surface-2: #151925;
+  --accent: #ff9000;
+  --accent-soft: rgba(255, 144, 0, 0.16);
+  --muted: #9aa3b5;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --ink: #111111;
+
+  --font-display: 'Syne', 'Poppins', system-ui, sans-serif;
+  --font-body: 'Figtree', 'Poppins', system-ui, -apple-system, sans-serif;
+
+  --radius-card: 14px;
+  --radius-ctl: 12px;
+
+  /* pkview sidebar stays wide on desktop (content-safe), hdplay4u accents */
+  --sidebar-rail: 248px;
+}
+
+/* ---------- base canvas: deep blue-black, no pink glow ---------- */
+body {
+  background: var(--bg) !important;
+  background-image: none !important;
+  font-family: var(--font-body);
+}
+
+body::before {
+  display: none;
+}
+
+a { text-decoration: none; }
+
+/* ============================================================
+   Typography
+   ============================================================ */
+h1, h2, h3,
+.section-title,
+.section-label,
+.pj-row-head h2,
+.spotlight-content h1,
+.content-title,
+.footer-col h3,
+.footer-col h4,
+.brand,
+.brand-text,
+.brand-name {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.section-title,
+.pj-row-head h2,
+.spotlight-content h1 {
+  font-weight: 800;
+}
+
+/* ============================================================
+   Topbar — glassy pill search + compact chrome
+   ============================================================ */
+header.topbar,
+.pj-topbar {
+  background: rgba(9, 11, 18, 0.86) !important;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: none !important;
+}
+
+.topbar .search,
+.pj-search {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+.topbar .search input,
+.pj-search input {
+  min-height: 44px;
+  color: var(--text-primary);
+}
+
+.topbar .search input::placeholder,
+.pj-search input::placeholder {
+  color: var(--muted);
+}
+
+.topbar .search input:focus,
+.pj-search input:focus {
+  border-color: rgba(255, 144, 0, 0.5) !important;
+  box-shadow: 0 0 0 3px rgba(255, 144, 0, 0.18) !important;
+}
+
+.topbar .search button,
+.pj-search button {
+  background: var(--accent) !important;
+  color: var(--ink) !important;
+  border: 0 !important;
+}
+
+/* ============================================================
+   Side menu — glassy rail, orange active state, icon-only
+   ============================================================ */
+.side-menu {
+  background: rgba(9, 11, 18, 0.92) !important;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-right: 1px solid var(--line) !important;
+  box-shadow: none !important;
+}
+
+.side-menu .side-backdrop {
+  background: rgba(0, 0, 0, 0.55) !important;
+}
+
+.side-menu .side-link,
+.side-menu .nav-link {
+  border-radius: 12px !important;
+  color: var(--muted) !important;
+  background: transparent !important;
+  font-weight: 600;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.side-menu .side-link:hover,
+.side-menu .nav-link:hover {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.side-menu .side-link.is-active,
+.side-menu .side-link.active,
+.side-menu .nav-link.active {
+  color: var(--ink) !important;
+  background: var(--accent) !important;
+  box-shadow: 0 6px 18px rgba(255, 144, 0, 0.3);
+}
+
+.side-menu .side-link svg,
+.side-menu .nav-link svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- desktop: icon rail that expands on hover ---------- */
+@media (hover: hover) and (width >= 1025px) {
+  .side-menu {
+    width: 76px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    transition: width 0.22s ease, padding 0.22s ease, box-shadow 0.22s ease;
+    overflow: hidden;
+  }
+
+  .side-menu:hover {
+    width: var(--sidebar-rail) !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    box-shadow: 6px 0 24px rgba(0, 0, 0, 0.28);
+  }
+
+  /* push content only while the rail is actually open (20px clear of the rail) */
+  body { padding-left: 96px; transition: padding-left 0.22s ease; }
+  body:has(.side-menu:hover),
+  body:has(.side-menu.side-open) {
+    padding-left: calc(var(--sidebar-rail) + 20px);
+  }
+
+  .nav-label {
+    white-space: nowrap;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+
+  .side-menu:hover .nav-label,
+  .side-menu .nav-link:hover .nav-label,
+  .side-menu .side-link:hover .nav-label {
+    display: inline;
+    opacity: 1;
+  }
+
+  .side-menu .nav-link,
+  .side-menu .side-link {
+    justify-content: center;
+    padding: 12px 10px !important;
+    gap: 12px;
+  }
+
+  .side-menu:hover .nav-link,
+  .side-menu:hover .side-link {
+    justify-content: flex-start;
+    padding: 11px 14px !important;
+  }
+
+  /* section labels inside the collapsed rail: icon only, no text */
+  .side-menu .side-label,
+  .side-menu .nav-section-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(154, 163, 181, 0.85);
+  }
+}
+
+/* ============================================================
+   Genre / filter pills (hub strip + #filterBar tags)
+   ============================================================ */
+.hub-section {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+
+.hub-btn {
+  border: 1px solid var(--line-strong) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--muted) !important;
+  border-radius: 999px !important;
+  min-height: 40px;
+  padding: 8px 18px !important;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-family: var(--font-body);
+  box-shadow: none !important;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.hub-btn:hover {
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.hub-btn.active,
+.hub-btn.is-active {
+  color: var(--ink) !important;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.scrollable-tabs-container .tag {
+  border: 1px solid var(--line-strong) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--muted) !important;
+  border-radius: 999px !important;
+  min-height: 40px;
+  padding: 8px 18px !important;
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: none !important;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.scrollable-tabs-container .tag:hover {
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.scrollable-tabs-container .tag.active {
+  color: var(--ink) !important;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+
+#filterBar .filter-pills,
+#filterBar {
+  gap: 8px;
+}
+
+/* ============================================================
+   Section headers
+   ============================================================ */
+.section-header,
+.section-label {
+  border: 0 !important;
+}
+
+.section-title,
+.pj-row-head h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary) !important;
+}
+
+.section-count,
+.pj-row-head .pj-count {
+  font-family: var(--font-body);
+  color: var(--muted) !important;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* ============================================================
+   Poster cards — transparent, flat, orange hover ring
+   ============================================================ */
+.movie,
+.tvshow,
+.anime-card,
+.pj-pcard {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: none !important;
+}
+
+.movie::before,
+.tvshow::before {
+  display: none !important;
+}
+
+.movie img,
+.tvshow img,
+.anime-card img,
+.pj-pcard img {
+  border-radius: var(--radius-card) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.movie:hover,
+.tvshow:hover,
+.anime-card:hover,
+.pj-pcard:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.movie:hover img,
+.tvshow:hover img,
+.anime-card:hover img,
+.pj-pcard:hover img {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 0 2px var(--accent);
+}
+
+.movie-info h3,
+.movie-info span,
+.pj-pcard .pcard-name {
+  font-family: var(--font-body);
+}
+
+.movie-info h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary) !important;
+}
+
+.movie:hover .movie-info h3 {
+  color: var(--text-primary) !important;
+}
+
+.movie-info .rating {
+  border-radius: 999px !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border: 0 !important;
+}
+
+/* release-date chip sits over the poster like hdplay4u's age badge */
+.releaseDate {
+  position: absolute;
+  top: 8px;
+  left: auto !important;
+  right: 8px;
+  z-index: 3;
+  white-space: nowrap;
+  max-width: calc(100% - 56px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: rgba(10, 12, 18, 0.82) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--muted) !important;
+  border-radius: 6px !important;
+  padding: 2px 7px !important;
+  font-size: 0.7rem !important;
+  font-weight: 600;
+  box-shadow: none !important;
+  backdrop-filter: blur(6px);
+}
+
+/* favorite heart appears on the poster's bottom-left, like a badge chip */
+.movie-info .favorite-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, 0.82) !important;
+  border: 1px solid var(--line) !important;
+}
+
+/* ============================================================
+   Spotlight hero
+   ============================================================ */
+.home-hero {
+  border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+}
+
+.spotlight-content h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+footer.site-foot,
+.footer {
+  background: #0b0e16 !important;
+  border-top: 1px solid var(--line) !important;
+}
+
+/* ============================================================
+   Light theme adjustments (hdplay4u-like light canvas)
+   ============================================================ */
+body.light-theme {
+  background: #f8f9fc !important;
+  background-image: none !important;
+}
+
+body.light-theme header.topbar,
+body.light-theme .pj-topbar {
+  background: rgba(248, 249, 252, 0.88) !important;
+  border-bottom-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+body.light-theme .side-menu {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-right-color: rgba(0, 0, 0, 0.07) !important;
+}
+
+body.light-theme .side-menu .side-link,
+body.light-theme .side-menu .nav-link {
+  color: #5a6376 !important;
+}
+
+body.light-theme .side-menu .side-link:hover,
+body.light-theme .side-menu .nav-link:hover {
+  color: #111 !important;
+  background: rgba(0, 0, 0, 0.05) !important;
+}
+
+body.light-theme .side-menu .side-link.is-active,
+body.light-theme .side-menu .side-link.active,
+body.light-theme .side-menu .nav-link.active {
+  color: var(--ink) !important;
+  background: var(--accent) !important;
+}
+
+body.light-theme .hub-btn,
+body.light-theme .scrollable-tabs-container .tag {
+  background: rgba(0, 0, 0, 0.03) !important;
+  border-color: rgba(0, 0, 0, 0.12) !important;
+  color: #5a6376 !important;
+}
+
+body.light-theme .hub-btn:hover,
+body.light-theme .scrollable-tabs-container .tag:hover {
+  color: #111 !important;
+  border-color: rgba(0, 0, 0, 0.3) !important;
+}
+
+body.light-theme .hub-btn.active,
+body.light-theme .hub-btn.is-active,
+body.light-theme .scrollable-tabs-container .tag.active {
+  color: var(--ink) !important;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+
+body.light-theme .topbar .search,
+body.light-theme .pj-search {
+  background: rgba(0, 0, 0, 0.04) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+body.light-theme .releaseDate {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  color: #5a6376 !important;
+}
+
+body.light-theme .movie-info .favorite-btn {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+body.light-theme footer.site-foot,
+body.light-theme .footer {
+  background: #ffffff !important;
+  border-top-color: rgba(0, 0, 0, 0.07) !important;
+}
+
+/* ============================================================
+   Mobile: keep the rail off, restore full-width drawer
+   ============================================================ */
+@media (max-width: 1024px) {
+  .side-menu {
+    width: 280px !important;
+  }
+}
