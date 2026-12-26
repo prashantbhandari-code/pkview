@@ -1,6 +1,7 @@
 # Ignore everything except our files
 *
 !index.html
+!404.html
 !style.css
 !redesign.css
 !script_main.js

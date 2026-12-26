@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redirecting… - PKVIEW</title>
+    <script>
+      // GitHub Pages serves this file for any unknown path. Turn the clean,
+      // shareable watch URLs into the hash route the SPA understands:
+      //   /pkview/watch/tt0133093  ->  /pkview/#/watch/tt0133093
+      // Anything else goes back to the app root (keeping its hash).
+      (function () {
+        var path = location.pathname.replace(/\/+$/, '');
+        var watch = /^(.*)\/watch\/([A-Za-z0-9_-]+)$/.exec(path);
+        var base = path.replace(/\/[^/]*$/, '') || path;
+        var target = watch
+          ? location.origin + (watch[1] || '') + '/#/watch/' + watch[2]
+          : location.origin + base + '/' + (watch ? '' : location.hash || '');
+        window.__watchRedirect = target;
+        location.replace(target);
+      })();
+    </script>
+  </head>
+  <body>
+    <p
+      style="
+        font-family: system-ui, sans-serif;
+        text-align: center;
+        margin-top: 40vh;
+        color: #555;
+      "
+    >
+      Taking you back to <a id="homeLink" href="/">PKVIEW</a>…
+    </p>
+    <script>
+      // No-JS / blocked-redirect fallback link.
+      var a = document.getElementById('homeLink');
+      if (a && window.__watchRedirect) a.href = window.__watchRedirect;
+    </script>
+  </body>
+</html>

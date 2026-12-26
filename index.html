@@ -32,7 +32,7 @@
       href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap"
     />
     <link rel="stylesheet" href="style.css?v=20261215b" />
-    <link rel="stylesheet" href="redesign.css?v=20261215a" />
+    <link rel="stylesheet" href="redesign.css?v=20261215b" />
     <title>PKVIEW - Free Movie & TV Streaming</title>
   </head>
 
@@ -114,6 +114,56 @@
         </div>
       </div>
     </header>
+
+    <!-- Per-title watch page (hdplay4u-style). Hash route #/watch/<key>:
+         tt<imdb> | movie-<tmdb> | tv-<tmdb> | anime-<anilist>.
+         Hidden unless <body> carries .watch-route; the stream modal is moved
+         into #watchPlayerSlot while the route is active. -->
+    <section id="watchView" class="watch-view" aria-label="Watch page">
+      <div class="container watch-wrap">
+        <div class="watch-bar">
+          <button type="button" id="watchBackBtn" class="watch-btn">
+            <i class="fas fa-arrow-left"></i><span>Back</span>
+          </button>
+          <span id="watchCrumb" class="watch-crumb"></span>
+          <button type="button" id="watchCopyBtn" class="watch-btn watch-btn-ghost" title="Copy the link to this page">
+            <i class="fas fa-link"></i><span>Copy link</span>
+          </button>
+        </div>
+
+        <div id="watchPlayerSlot" class="watch-player-slot"></div>
+
+        <div class="watch-info">
+          <img id="watchPoster" class="watch-poster" alt="" />
+          <div class="watch-main">
+            <div id="watchTags" class="watch-tags"></div>
+            <h1 id="watchTitleEl" class="watch-title"></h1>
+            <div id="watchSub" class="watch-sub"></div>
+            <p id="watchDesc" class="watch-desc"></p>
+
+            <div class="watch-row" id="watchAudioRow">
+              <span class="watch-row-label">Audio</span>
+              <div id="watchAudioChips" class="watch-chips"></div>
+            </div>
+
+            <div class="watch-row" id="watchProviderRow" hidden>
+              <span class="watch-row-label">Streaming on</span>
+              <div id="watchProviderChips" class="watch-chips"></div>
+            </div>
+
+            <div class="watch-row" id="watchCatRow" hidden>
+              <span class="watch-row-label">Categories</span>
+              <div id="watchCatChips" class="watch-chips"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="watch-recs" id="watchRecs" hidden>
+          <h2 class="watch-recs-title">More like this</h2>
+          <div id="watchRecGrid" class="watch-rec-grid"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- Side menu: fixed sidebar on desktop, drawer on small screens -->
     <nav class="main-nav side-menu" id="sideMenu" aria-label="Main navigation">
@@ -641,6 +691,6 @@
     </nav>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js"></script>
-    <script src="script_main.js?v=20261215b"></script>
+    <script src="script_main.js?v=20261215c"></script>
   </body>
 </html>

@@ -546,6 +546,10 @@ async function resolveAnimeEpisodeCount(item) {
 
 // Open anime streaming modal with real embed servers
 function openAnimeStream(item) {
+    // Same routing as openStream(): on a watch page, play in the page itself.
+    if (!document.body.classList.contains('watch-route')) {
+        if (navigateToWatch(item, 'anime')) return;
+    }
     addToHistory(item);
     currentStreamItem = item;
     // External anime servers open a new tab instead of the iframe, so never
@@ -567,7 +571,7 @@ function openAnimeStream(item) {
     modal.classList.add('active');
     lastModalTrigger = document.activeElement;
     const animeCloseBtn = modal.querySelector('.close-stream');
-    if (animeCloseBtn) animeCloseBtn.focus();
+    if (animeCloseBtn && animeCloseBtn.getClientRects().length) animeCloseBtn.focus();
     document.body.style.overflow = 'hidden';
 
     // Hide movie/TV server tabs, show anime server tabs. The movie language
@@ -1562,7 +1566,11 @@ window.addEventListener("DOMContentLoaded", (ev) => {
     });
 
     let searchBar = document.querySelector('.search');
-    searchBar.addEventListener('input', searchStart);
+    searchBar.addEventListener('input', (e) => {
+        // Search results render into #main, which the watch route hides.
+        exitWatchRouteForNav();
+        searchStart(e);
+    });
 
     // Prevent form submit from reloading the page
     const searchForm = document.getElementById('form');
@@ -1602,6 +1610,9 @@ window.addEventListener("DOMContentLoaded", (ev) => {
     // Focus trap: keep Tab cycling inside the stream modal while it is open.
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Tab') return;
+        // The watch page keeps its info block and recs below the player in the
+        // tab order — trapping here would make them unreachable.
+        if (document.body.classList.contains('watch-route')) return;
         const modal = document.getElementById('streamModal');
         if (!modal || !modal.classList.contains('active')) return;
         // Skip display:none elements (hidden trailer iframe, anime's hidden
@@ -1617,7 +1628,10 @@ window.addEventListener("DOMContentLoaded", (ev) => {
     // Close modal when clicking outside
     window.addEventListener('click', (e) => {
         if (e.target === document.getElementById('streamModal')) {
-            closeStream();
+            // On the watch route the modal sits in the flow — its box is part
+            // of the page, not an overlay around it, so never treat it as
+            // "clicked outside".
+            if (!document.body.classList.contains('watch-route')) closeStream();
         }
         if (e.target === document.getElementById('seasonModal')) {
             closeSeasonModal();
@@ -1736,6 +1750,10 @@ function setupNavigation() {
 }
 
 function switchSection(section) {
+    // Picking a section from a watch page leaves it first. This strips the
+    // route in place instead of history.back(): stepping back could land on
+    // another watch entry left behind by a "More like this" chain.
+    exitWatchRouteForNav();
     currentSection = section;
     selectedGenre = [];
     currentPage = 1;
@@ -3126,6 +3144,12 @@ function loadFavorites() {
 
 // Open streaming modal
 function openStream(item, mediaType) {
+    // On a watch page a click means "play here": route it to the page's own
+    // player instead of popping the overlay. Falls through (modal stays as the
+    // fallback) when the item carries no usable id to build a watch key from.
+    if (!document.body.classList.contains('watch-route')) {
+        if (navigateToWatch(item, mediaType)) return;
+    }
     addToHistory(item);
 
     currentStreamItem = item;
@@ -3142,7 +3166,8 @@ function openStream(item, mediaType) {
     modal.classList.add('active');
     lastModalTrigger = document.activeElement;
     const closeBtn = modal.querySelector('.close-stream');
-    if (closeBtn) closeBtn.focus();
+    // Hidden on the watch route — never park focus on a display:none button.
+    if (closeBtn && closeBtn.getClientRects().length) closeBtn.focus();
     document.body.style.overflow = 'hidden';
     initServerStripCues();
 
@@ -3249,7 +3274,14 @@ function keepActiveTabVisible(activeTab) {
     // Next frame: the modal's entry animation rescales it, so a rect measured
     // in the same tick as the class change is a few pixels off.
     requestAnimationFrame(() => {
-        activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'auto' });
+        // Center the pill by scrolling the strip itself — never the page.
+        // scrollIntoView() would also scroll vertically, which fights the
+        // watch route's scroll-to-top and leaves the new title mid-page.
+        const stripRect = strip.getBoundingClientRect();
+        const tabRect = activeTab.getBoundingClientRect();
+        const offset = (tabRect.left + tabRect.width / 2)
+            - (stripRect.left + stripRect.clientWidth / 2);
+        if (offset) strip.scrollLeft += offset;
         updateStripScrollCue(strip);
     });
 }
@@ -3629,6 +3661,13 @@ function toggleTrailer(key) {
 let lastModalTrigger = null;
 
 function closeStream() {
+    // On the watch page "close" means "leave this title" — hand it to the
+    // router. closeWatchPage() drops the route class before it calls back in
+    // here, so this branch can never loop.
+    if (document.body.classList.contains('watch-route')) {
+        leaveWatchRoute();
+        return;
+    }
     const modal = document.getElementById('streamModal');
     const streamFrame = document.getElementById('streamFrame');
     const trailerFrame = document.getElementById('trailerFrame');
@@ -3685,3 +3724,718 @@ function clearFavorites() {
     if (favSection) favSection.style.display = 'none';
     updateFavoriteButtons();
 }
+
+/* ============================================================
+   Watch route — hdplay4u-style per-title pages (#/watch/<key>)
+   Keys: tt<imdb> | movie-<tmdb> | tv-<tmdb> | anime-<anilist-id>
+
+   Entry: any card/hero/history/search click lands in openStream() or
+   openAnimeStream(); both early-return into navigateToWatch() while the
+   body lacks .watch-route, so every call site is routed for free. The
+   router then calls them back with the class set, and the player runs
+   inside #watchPlayerSlot instead of the overlay.
+   ============================================================ */
+const WATCH_DEFAULT_TITLE = document.title;
+const WATCH_ANIME_AUDIO_CHIPS = { sub: 'Sub', dub: 'Dub', hindi: 'Hindi' };
+
+let watchEnteredFromApp = false; // the entry behind this one is an in-app page
+let watchPushed = false;         // navigateToWatch() is pushing the next entry
+let watchLeaving = false;        // a history.back() exit is already in flight
+let watchModalHome = null;       // where #streamModal lived before the route
+let watchResolveSeq = 0;         // cancels stale resolves
+let watchRecSeq = 0;             // cancels stale recommendation loads
+let watchCurrentModel = null;    // the model on screen right now
+let watchCurrentIdentity = null; // 'movie-603' / 'tv-1399' / 'anime-152677'
+
+function parseWatchHash() {
+    const m = /^#\/watch\/([A-Za-z0-9_-]+)$/.exec(window.location.hash || '');
+    return m ? m[1] : null;
+}
+
+// Build a watch key from whatever a click handed us. Returns null when the
+// item carries no usable id — openStream() then falls through to the modal.
+function watchKeyFor(item, mediaType) {
+    if (!item) return null;
+    const type = mediaType || item.media_type
+        || (item.first_air_date || item.name ? 'tv' : (item.release_date || item.title ? 'movie' : null));
+    if (type === 'anime') {
+        const id = item.anilist_id || item.id;
+        return id ? 'anime-' + id : null;
+    }
+    if ((type === 'movie' || type === 'tv') && item.id != null) {
+        return (type === 'movie' ? 'movie-' : 'tv-') + item.id;
+    }
+    return null;
+}
+
+// Card click -> hash change -> handleWatchHash() resolves and opens the page.
+function navigateToWatch(item, mediaType) {
+    const key = watchKeyFor(item, mediaType);
+    if (!key) return false;
+    watchEnteredFromApp = true;
+    watchPushed = true;
+    const hash = '#/watch/' + key;
+    if (window.location.hash === hash) {
+        handleWatchHash(); // same URL already — force the (re)open
+    } else {
+        window.location.hash = hash;
+    }
+    return true;
+}
+
+// Back button / × / Escape: step back to where the user came from. A deep
+// link has no app entry behind it, so strip the hash in place instead.
+function leaveWatchRoute() {
+    if (!document.body.classList.contains('watch-route')) return false;
+    if (watchLeaving) return true;
+    if (watchEnteredFromApp) {
+        watchLeaving = true;
+        const hashBefore = window.location.hash;
+        history.back();
+        // The player iframe records its own history on every episode/server
+        // switch, and history.back() walks those joint entries first — the
+        // parent URL then never changes, so hashchange never fires and the
+        // route would stay open forever. Step back until the parent actually
+        // moves; strip in place if traversal can't reach it.
+        let tries = 0;
+        const step = () => {
+            if (!watchLeaving) return;                      // handleWatchHash took over
+            if (window.location.hash !== hashBefore) return; // parent moved — we're done
+            if (++tries > 12) {
+                watchLeaving = false;
+                exitWatchRouteForNav(); // last resort: strip the hash and close
+                return;
+            }
+            history.go(-1);
+            setTimeout(step, 100);
+        };
+        setTimeout(step, 120);
+    } else {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        closeWatchPage();
+    }
+    return true;
+}
+
+// Section/search exit: never walk history — a "More like this" chain could
+// put another watch entry behind us, and the user asked for a section.
+function exitWatchRouteForNav() {
+    if (!document.body.classList.contains('watch-route')) return false;
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    closeWatchPage();
+    return true;
+}
+
+async function handleWatchHash() {
+    watchLeaving = false;
+    const enteredFromApp = watchPushed;
+    watchPushed = false;
+    const key = parseWatchHash();
+    if (!key) {
+        watchEnteredFromApp = false;
+        if (document.body.classList.contains('watch-route')) closeWatchPage();
+        return;
+    }
+    watchEnteredFromApp = enteredFromApp;
+    clearWatchRecs();
+
+    const seq = ++watchResolveSeq;
+    let model = null;
+    try {
+        model = await resolveWatchKey(key);
+    } catch (err) {
+        console.warn('pkview: watch resolve failed for', key, err);
+    }
+    if (seq !== watchResolveSeq) return; // a newer route took over
+
+    if (!model) {
+        console.warn('pkview: could not resolve watch key', key);
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        if (document.body.classList.contains('watch-route')) closeWatchPage();
+        return;
+    }
+
+    // Same title reached under another key (canonicalisation, Back/Forward):
+    // update the URL only — never restart a playing player.
+    const identity = model.identity;
+    if (document.body.classList.contains('watch-route') && watchCurrentIdentity === identity) {
+        canonicalizeWatchUrl(model);
+        return;
+    }
+    openWatchPage(model);
+}
+
+async function fetchJson(url) {
+    const res = await fetchWithTimeout(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' for ' + url);
+    return res.json();
+}
+
+async function resolveWatchKey(key) {
+    let m;
+    if ((m = /^tt(\d+)$/.exec(key))) {
+        const data = await fetchJson(tmdbUrl('find/tt' + m[1], { external_source: 'imdb_id' }));
+        const hit = (data.movie_results && data.movie_results[0])
+            || (data.tv_results && data.tv_results[0]);
+        if (!hit) return null;
+        const type = hit.media_type === 'tv' || hit.first_air_date ? 'tv' : 'movie';
+        return fetchWatchDetails(type, hit.id);
+    }
+    if ((m = /^movie-(\d+)$/.exec(key))) return fetchWatchDetails('movie', Number(m[1]));
+    if ((m = /^tv-(\d+)$/.exec(key))) return fetchWatchDetails('tv', Number(m[1]));
+    if ((m = /^anime-(\d+)$/.exec(key))) return resolveWatchAnime(Number(m[1]));
+    return null;
+}
+
+// One details call carries everything the page shows: genres, runtime,
+// the IMDb id (for canonical URLs) and the watch providers.
+async function fetchWatchDetails(type, tmdbId) {
+    const data = await fetchJson(tmdbUrl(type + '/' + tmdbId, {
+        append_to_response: 'external_ids,watch/providers'
+    }));
+    if (!data || data.success === false) return null;
+
+    const imdb = (data.external_ids && data.external_ids.imdb_id)
+        || (type === 'movie' ? data.imdb_id : '')
+        || '';
+    const release = data.release_date || data.first_air_date || '';
+    const runtime = type === 'movie'
+        ? (data.runtime || 0)
+        : ((data.episode_run_time && data.episode_run_time[0]) || 0);
+
+    const sub = [];
+    if (release) sub.push(release.slice(0, 4));
+    if (runtime) sub.push(formatRuntime(runtime));
+    if (type === 'tv') {
+        if (data.number_of_seasons) {
+            sub.push(data.number_of_seasons + ' Season' + (data.number_of_seasons > 1 ? 's' : ''));
+        }
+        if (data.number_of_episodes) sub.push(data.number_of_episodes + ' Episodes');
+    }
+
+    return {
+        identity: (type === 'movie' ? 'movie-' : 'tv-') + tmdbId,
+        mediaType: type,
+        typeLabel: type === 'movie' ? 'Movie' : 'TV Series',
+        tmdbId: tmdbId,
+        anilistId: null,
+        imdb: imdb,
+        title: data.title || data.name || 'Untitled',
+        year: release ? release.slice(0, 4) : '',
+        rating: data.vote_average || 0,
+        sub: sub.join('  ·  '),
+        overview: data.overview || '',
+        poster: data.poster_path ? IMG_url + data.poster_path : '',
+        genres: data.genres || [],
+        providers: data['watch/providers'] || null,
+        playerItem: {
+            id: tmdbId,
+            title: data.title || data.name,
+            name: data.name || data.title,
+            media_type: type,
+            poster_path: data.poster_path || '',
+            vote_average: data.vote_average || 0,
+            overview: data.overview || '',
+            release_date: data.release_date || '',
+            first_air_date: data.first_air_date || ''
+        }
+    };
+}
+
+async function resolveWatchAnime(id) {
+    const query = `query ($id: Int) {
+        Media(id: $id, type: ANIME) {
+            id
+            title { english romaji native }
+            description(asHtml: false)
+            coverImage { large medium }
+            averageScore
+            episodes
+            format
+            status
+            startDate { year }
+            genres
+        }
+    }`;
+    let a = null;
+    try {
+        const res = await fetchWithTimeout(ANILIST_API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ query, variables: { id: Number(id) } })
+        });
+        if (res.ok) {
+            const json = await res.json();
+            a = json.data && json.data.Media;
+        }
+    } catch (err) {
+        console.warn('pkview: AniList watch resolve failed, falling back', err);
+    }
+    if (!a) a = await fetchAniListMediaById(id);
+    if (!a) return null;
+
+    const title = a.title?.english || a.title?.romaji || a.title?.native || 'Untitled';
+    const year = a.startDate?.year ? String(a.startDate.year) : '';
+    const overview = (a.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    const poster = a.coverImage?.large || a.coverImage?.medium || '';
+    const score = a.averageScore ? a.averageScore / 10 : 0;
+
+    const sub = [a.format, year, a.episodes ? a.episodes + ' Episodes' : '']
+        .filter(Boolean).join('  ·  ');
+
+    return {
+        identity: 'anime-' + id,
+        mediaType: 'anime',
+        typeLabel: a.format === 'MOVIE' ? 'Anime Movie' : 'Anime',
+        tmdbId: null,
+        anilistId: id,
+        imdb: '',
+        title: title,
+        year: year,
+        rating: score,
+        sub: sub,
+        overview: overview,
+        poster: poster,
+        genres: (a.genres || []).map(g => (typeof g === 'string' ? { id: 0, name: g } : g)),
+        providers: null,
+        playerItem: {
+            id: id,
+            anilist_id: id,
+            media_type: 'anime',
+            title: title,
+            poster_path: poster,
+            episodes: a.episodes,
+            vote_average: score,
+            overview: overview,
+            format: a.format,
+            status: a.status
+        }
+    };
+}
+
+function formatRuntime(mins) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return h ? h + 'h ' + m + 'm' : m + 'm';
+}
+
+function openWatchPage(model) {
+    watchCurrentModel = model;
+    watchCurrentIdentity = model.identity;
+
+    enterWatchRoute();
+    setWatchInfo(model);
+
+    document.title = model.title + ' - pkview';
+    const crumb = document.getElementById('watchCrumb');
+    if (crumb) crumb.textContent = [model.typeLabel, model.year].filter(Boolean).join(' · ');
+
+    if (model.mediaType === 'anime') openAnimeStream(model.playerItem);
+    else openStream(model.playerItem, model.mediaType);
+
+    // The modal locks body scroll for the overlay — the watch page is a
+    // normal document and scrolls itself.
+    document.body.style.overflow = '';
+    syncWatchAudioChips();
+
+    canonicalizeWatchUrl(model);
+    loadWatchRecommendations(model);
+}
+
+function enterWatchRoute() {
+    const modal = document.getElementById('streamModal');
+    if (!watchModalHome && modal) {
+        watchModalHome = { parent: modal.parentElement, next: modal.nextSibling };
+    }
+    document.body.classList.add('watch-route');
+    const slot = document.getElementById('watchPlayerSlot');
+    if (slot && modal && modal.parentElement !== slot) slot.appendChild(modal);
+    window.scrollTo(0, 0);
+}
+
+// Runs with the route class already removed, so closeStream() closes instead
+// of routing straight back out. Idempotent.
+function closeWatchPage() {
+    watchResolveSeq++; // drop any resolve still in flight
+    clearWatchRecs();
+    document.body.classList.remove('watch-route');
+    const modal = document.getElementById('streamModal');
+    closeStream();
+    if (modal && watchModalHome && modal.parentElement !== watchModalHome.parent) {
+        watchModalHome.parent.insertBefore(modal, watchModalHome.next);
+    }
+    document.title = WATCH_DEFAULT_TITLE;
+    watchCurrentModel = null;
+    watchCurrentIdentity = null;
+    const title = document.getElementById('watchTitleEl');
+    if (title) title.textContent = '';
+}
+
+function setWatchInfo(model) {
+    const poster = document.getElementById('watchPoster');
+    if (poster) {
+        if (model.poster) {
+            poster.src = model.poster;
+            poster.alt = model.title + ' poster';
+            poster.style.display = '';
+        } else {
+            poster.removeAttribute('src');
+            poster.alt = '';
+            poster.style.display = 'none';
+        }
+    }
+
+    const tags = document.getElementById('watchTags');
+    if (tags) {
+        const bits = ['<span class="watch-tag tag-type">' + escapeHtml(model.typeLabel) + '</span>'];
+        if (model.year) bits.push('<span class="watch-tag">' + escapeHtml(model.year) + '</span>');
+        if (model.rating) {
+            bits.push('<span class="watch-tag tag-rating">★ '
+                + (Math.round(model.rating * 10) / 10).toFixed(1) + '</span>');
+        }
+        tags.innerHTML = bits.join('');
+    }
+
+    const titleEl = document.getElementById('watchTitleEl');
+    if (titleEl) titleEl.textContent = model.title;
+
+    const sub = document.getElementById('watchSub');
+    if (sub) sub.textContent = model.sub || '';
+
+    const desc = document.getElementById('watchDesc');
+    if (desc) {
+        desc.textContent = model.overview || '';
+        desc.style.display = model.overview ? '' : 'none';
+    }
+
+    renderWatchAudioChips(model);
+    renderWatchProviderChips(model);
+    renderWatchCategoryChips(model);
+}
+
+/* ---------- Audio chips: the page-level mirror of the player's selects ---------- */
+function renderWatchAudioChips(model) {
+    const row = document.getElementById('watchAudioRow');
+    const box = document.getElementById('watchAudioChips');
+    if (!row || !box) return;
+    box.innerHTML = '';
+
+    let options = [];
+    if (model.mediaType === 'anime') {
+        options = ANIME_AUDIO_OPTIONS.map(o => ({
+            value: o.value,
+            label: WATCH_ANIME_AUDIO_CHIPS[o.value] || o.label
+        }));
+    } else {
+        const sel = document.getElementById('languageSelect');
+        options = sel
+            ? [...sel.options].slice(0, 4).map(o => ({ value: o.value, label: o.textContent }))
+            : [];
+    }
+
+    if (!options.length) {
+        row.hidden = true;
+        return;
+    }
+    row.hidden = false;
+
+    options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'watch-chip';
+        btn.dataset.value = opt.value;
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => applyWatchAudio(opt.value));
+        box.appendChild(btn);
+    });
+}
+
+function applyWatchAudio(value) {
+    if (!watchCurrentModel) return;
+    const selId = watchCurrentModel.mediaType === 'anime' ? 'seasonSelect' : 'languageSelect';
+    const sel = document.getElementById(selId);
+    if (sel && sel.value !== value) {
+        sel.value = value;
+        sel.dispatchEvent(new Event('change'));
+    }
+    syncWatchAudioChips();
+}
+
+function syncWatchAudioChips() {
+    if (!watchCurrentModel) return;
+    const box = document.getElementById('watchAudioChips');
+    if (!box) return;
+    const selId = watchCurrentModel.mediaType === 'anime' ? 'seasonSelect' : 'languageSelect';
+    const sel = document.getElementById(selId);
+    const value = sel ? sel.value : '';
+    box.querySelectorAll('.watch-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.dataset.value === value);
+    });
+}
+
+/* ---------- Streaming on: where this title is officially available ---------- */
+function renderWatchProviderChips(model) {
+    const row = document.getElementById('watchProviderRow');
+    const box = document.getElementById('watchProviderChips');
+    if (!row || !box) return;
+    box.innerHTML = '';
+
+    // TMDB shape: results = { US: { link, flatrate: [...], buy: [...] }, ... }
+    const results = model.providers && model.providers.results;
+    const regionKey = results
+        ? (results.IN ? 'IN' : (results.US ? 'US' : Object.keys(results)[0]))
+        : null;
+    const entry = regionKey ? results[regionKey] : null;
+
+    // Merge every way the title is available in that region, no duplicates.
+    const list = [];
+    const seen = new Set();
+    ['flatrate', 'free', 'buy', 'rent'].forEach(kind => {
+        (entry && entry[kind] || []).forEach(prov => {
+            const name = prov && prov.provider_name;
+            if (!name || seen.has(name)) return;
+            seen.add(name);
+            list.push(prov);
+        });
+    });
+
+    if (!list.length) {
+        row.hidden = true;
+        return;
+    }
+    row.hidden = false;
+
+    list.slice(0, 8).forEach(prov => {
+        const name = prov.provider_name;
+        if (!name) return;
+        let el;
+        if (prov.link && /^https?:\/\//i.test(prov.link)) {
+            el = document.createElement('a');
+            el.href = prov.link;
+            el.target = '_blank';
+            el.rel = 'noopener nofollow';
+        } else {
+            el = document.createElement('span');
+        }
+        el.className = 'watch-chip' + (el.tagName === 'A' ? ' watch-chip-link' : ' is-static');
+        el.textContent = name;
+        box.appendChild(el);
+    });
+}
+
+/* ---------- Categories: TMDB genres jump into the matching filtered grid ---------- */
+function renderWatchCategoryChips(model) {
+    const row = document.getElementById('watchCatRow');
+    const box = document.getElementById('watchCatChips');
+    if (!row || !box) return;
+    box.innerHTML = '';
+
+    const genres = (model.genres || []).filter(g => g && g.name).slice(0, 8);
+    if (!genres.length) {
+        row.hidden = true;
+        return;
+    }
+    row.hidden = false;
+
+    const navigable = (model.mediaType === 'movie' || model.mediaType === 'tv');
+    genres.forEach(g => {
+        if (navigable && g.id) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'watch-chip';
+            btn.textContent = g.name;
+            btn.addEventListener('click', () => gotoGenre(g.id, model.mediaType));
+            box.appendChild(btn);
+        } else {
+            const span = document.createElement('span');
+            span.className = 'watch-chip is-static';
+            span.textContent = g.name;
+            box.appendChild(span);
+        }
+    });
+}
+
+function gotoGenre(genreId, mediaType) {
+    // switchSection() leaves the route first, then LoadMovieOrTv() writes
+    // lastUrl synchronously — so setGenreFromStrip() sees a current URL.
+    switchSection(mediaType === 'tv' ? 'shows' : 'movies');
+    setGenreFromStrip(genreId);
+    window.scrollTo({ top: 0 });
+}
+
+/* ---------- Shareable URL: movie-603 / tv-1399 canonicalise to tt... ---------- */
+function canonicalizeWatchUrl(model) {
+    if (!model.imdb) return;
+    // TMDB's imdb_id already carries the "tt" prefix — never double it.
+    const want = '#/watch/tt' + String(model.imdb).replace(/^tt/i, '');
+    if (window.location.hash !== want) {
+        history.replaceState(null, '',
+            window.location.pathname + window.location.search + want);
+    }
+}
+
+/* ---------- More like this ---------- */
+function clearWatchRecs() {
+    watchRecSeq++;
+    const grid = document.getElementById('watchRecGrid');
+    const wrap = document.getElementById('watchRecs');
+    if (grid) grid.innerHTML = '';
+    if (wrap) wrap.hidden = true;
+}
+
+async function loadWatchRecommendations(model) {
+    const grid = document.getElementById('watchRecGrid');
+    const wrap = document.getElementById('watchRecs');
+    if (!grid || !wrap) return;
+    const seq = ++watchRecSeq;
+
+    let items = [];
+    try {
+        if (model.mediaType === 'anime') {
+            items = await fetchAnimeRecommendations(model.anilistId);
+        } else {
+            const data = await fetchJson(tmdbUrl(model.mediaType + '/' + model.tmdbId + '/recommendations'));
+            items = (data.results || [])
+                .filter(r => r && r.id && r.id !== model.tmdbId && (r.title || r.name))
+                .map(r => ({
+                    id: r.id,
+                    media_type: model.mediaType,
+                    title: r.title || r.name,
+                    poster: r.poster_path ? IMG_url + r.poster_path : '',
+                    rating: r.vote_average || 0,
+                    year: (r.release_date || r.first_air_date || '').slice(0, 4)
+                }));
+        }
+    } catch (err) {
+        console.warn('pkview: recommendations failed', err);
+    }
+
+    if (seq !== watchRecSeq) return; // another title took over
+    renderWatchRecs(items);
+}
+
+async function fetchAnimeRecommendations(id) {
+    const query = `query ($id: Int) {
+        Media(id: $id, type: ANIME) {
+            recommendations(perPage: 14) {
+                nodes {
+                    media {
+                        id
+                        title { english romaji native }
+                        coverImage { large medium }
+                        averageScore
+                        startDate { year }
+                    }
+                }
+            }
+        }
+    }`;
+    const res = await fetchWithTimeout(ANILIST_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ query, variables: { id: Number(id) } })
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    const nodes = (json.data && json.data.Media && json.data.Media.recommendations
+        && json.data.Media.recommendations.nodes) || [];
+
+    // AniList can echo the title itself back — dedupe and drop the self-match.
+    const seen = new Set([String(id)]);
+    const out = [];
+    for (const entry of nodes) {
+        const media = entry && entry.media;
+        if (!media || seen.has(String(media.id))) continue;
+        seen.add(String(media.id));
+        out.push({
+            id: media.id,
+            media_type: 'anime',
+            title: media.title?.english || media.title?.romaji || media.title?.native || 'Untitled',
+            poster: media.coverImage?.large || media.coverImage?.medium || '',
+            rating: media.averageScore ? media.averageScore / 10 : 0,
+            year: media.startDate?.year ? String(media.startDate.year) : ''
+        });
+        if (out.length >= 12) break;
+    }
+    return out;
+}
+
+function renderWatchRecs(items) {
+    const grid = document.getElementById('watchRecGrid');
+    const wrap = document.getElementById('watchRecs');
+    if (!grid || !wrap) return;
+    grid.innerHTML = '';
+
+    const list = (items || []).slice(0, 12);
+    if (!list.length) {
+        wrap.hidden = true;
+        return;
+    }
+
+    list.forEach(r => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'watch-rec-card';
+
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.alt = r.title;
+        if (r.poster) img.src = r.poster;
+
+        const name = document.createElement('span');
+        name.className = 'watch-rec-title';
+        name.textContent = r.title;
+
+        const meta = document.createElement('span');
+        meta.className = 'watch-rec-meta';
+        meta.textContent = [r.year, r.rating ? '★ ' + (Math.round(r.rating * 10) / 10).toFixed(1) : '']
+            .filter(Boolean).join(' · ');
+
+        btn.append(img, name, meta);
+        btn.addEventListener('click', () => {
+            navigateToWatch({
+                id: r.id,
+                media_type: r.media_type,
+                anilist_id: r.media_type === 'anime' ? r.id : undefined,
+                title: r.title
+            }, r.media_type);
+        });
+        grid.appendChild(btn);
+    });
+
+    wrap.hidden = false;
+}
+
+/* ---------- bootstrap ---------- */
+window.addEventListener('hashchange', handleWatchHash);
+
+window.addEventListener('DOMContentLoaded', () => {
+    // Deep link: land straight on the title (runs after the main init above).
+    if (parseWatchHash()) handleWatchHash();
+
+    const back = document.getElementById('watchBackBtn');
+    if (back) back.addEventListener('click', leaveWatchRoute);
+
+    const copy = document.getElementById('watchCopyBtn');
+    if (copy) {
+        copy.addEventListener('click', async () => {
+            const label = copy.querySelector('span');
+            try {
+                await navigator.clipboard.writeText(window.location.href);
+                if (label) {
+                    const old = label.textContent;
+                    label.textContent = 'Copied!';
+                    setTimeout(() => { label.textContent = old; }, 1600);
+                }
+            } catch (err) {
+                console.warn('pkview: clipboard blocked', err);
+            }
+        });
+    }
+
+    // Keep the page-level Audio chips in step with the player's own selects.
+    const lang = document.getElementById('languageSelect');
+    if (lang) lang.addEventListener('change', syncWatchAudioChips);
+    const animeAudio = document.getElementById('seasonSelect');
+    if (animeAudio) animeAudio.addEventListener('change', syncWatchAudioChips);
+});
